@@ -9,6 +9,7 @@ class AppRoutes {
   static const String inputRealisasi = '/kegiatan/input-realisasi';
   static const String undangan = '/undangan';
   static const String tentang = '/tentang';
+  static const String spk = '/spk';
 
   // Admin routes
   static const String adminKegiatan = '/admin/kegiatan';
@@ -29,6 +30,7 @@ class AppStrings {
   static const String logout = 'Keluar';
   static const String inputRealisasi = 'Input Realisasi';
   static const String detailKegiatan = 'Detail Kegiatan';
+  static const String spk = 'Perangkingan SPK';
 }
 
 class AppMonths {

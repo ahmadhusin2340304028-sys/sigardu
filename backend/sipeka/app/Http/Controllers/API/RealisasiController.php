@@ -87,13 +87,26 @@ class RealisasiController extends Controller
         $validated = $request->validate([
             'kegiatan_id'        => 'required|integer|exists:kegiatan,id',
             'bulan'              => 'required|integer|min:1|max:12',
-            'realisasi_fisik'    => 'required|numeric|min:0|max:100',
+            // Realisasi fisik adalah jumlah capaian dalam satuan kegiatan,
+            // bukan persentase. Batas terhadap target diperiksa di bawah.
+            'realisasi_fisik'    => 'required|numeric|min:0',
             'realisasi_anggaran' => 'required|numeric|min:0',
             'keterangan'         => 'nullable|string|max:2000',
         ]);
 
         $user     = $request->user();
         $kegiatan = Kegiatan::findOrFail($validated['kegiatan_id']);
+
+        $totalFisikLain = (float) RealisasiFisik::where('kegiatan_id', $kegiatan->id)
+            ->where('bulan', '!=', $validated['bulan'])
+            ->sum('nilai');
+
+        if (($totalFisikLain + (float) $validated['realisasi_fisik']) > (float) $kegiatan->target) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Total realisasi fisik tidak boleh melebihi target kegiatan (' . $kegiatan->target . ' ' . $kegiatan->satuan . ').',
+            ], 422);
+        }
 
         // Cek hak akses bidang
         if ($user->isStaffBidang() && !$user->canManageKegiatan($kegiatan)) {
@@ -106,13 +119,19 @@ class RealisasiController extends Controller
         }
 
         DB::transaction(function () use ($validated) {
+            $waktuLapor = now();
             // Upsert realisasi fisik
             RealisasiFisik::updateOrCreate(
                 [
                     'kegiatan_id' => $validated['kegiatan_id'],
                     'bulan'       => $validated['bulan'],
                 ],
-                ['nilai' => $validated['realisasi_fisik']]
+                [
+                    'nilai' => $validated['realisasi_fisik'],
+                    // Nilai selalu diperbarui ketika laporan disimpan. Nilai
+                    // ini menjadi dasar waktu capaian target C2.
+                    'dilaporkan_pada' => $waktuLapor,
+                ]
             );
 
             // Upsert realisasi anggaran
@@ -121,7 +140,10 @@ class RealisasiController extends Controller
                     'kegiatan_id' => $validated['kegiatan_id'],
                     'bulan'       => $validated['bulan'],
                 ],
-                ['nilai' => $validated['realisasi_anggaran']]
+                [
+                    'nilai' => $validated['realisasi_anggaran'],
+                    'dilaporkan_pada' => $waktuLapor,
+                ]
             );
 
             // Upsert keterangan (opsional)

@@ -56,6 +56,14 @@ class CustomDrawer extends StatelessWidget {
                   ),
 
                   _DrawerItem(
+                    icon: Icons.leaderboard_rounded,
+                    label: AppStrings.spk,
+                    route: AppRoutes.spk,
+                    currentRoute: route,
+                    accentColor: AppColors.pending,
+                  ),
+
+                  _DrawerItem(
                     icon: Icons.mail_outline_rounded,
                     label: AppStrings.undangan,
                     route: AppRoutes.undangan,

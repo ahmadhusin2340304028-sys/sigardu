@@ -9,6 +9,7 @@ use App\Http\Controllers\API\UndanganController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\ExportController;
 use App\Http\Controllers\API\AdminDataController;
+use App\Http\Controllers\API\SpkController;
 
 
 /*
@@ -37,6 +38,11 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ── Dashboard ─────────────────────────────────────────────────────────────
     Route::get('/dashboard/summary', [KegiatanController::class, 'dashboardSummary']);
+
+    // ── SPK ───────────────────────────────────────────────────────────────────
+    // Hasil hanya tersedia untuk triwulan yang sudah berlalu. Kalkulasi dan
+    // finalisasi berjalan otomatis di backend; pengguna tidak melakukan aksi.
+    Route::get('/spk/ranking', [SpkController::class, 'index']);
 
     // ── Bidang (master data) ─────────────────────────────────────────────────
     // Dipakai sebagai sumber data bidang untuk semua fitur lain (dropdown

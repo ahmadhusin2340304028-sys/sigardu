@@ -19,6 +19,7 @@ class RealisasiAnggaran extends Model
     protected $casts = [
         'nilai' => 'decimal:2',
         'bulan' => 'integer',
+        'dilaporkan_pada' => 'datetime',
     ];
 
     public $timestamps = false;

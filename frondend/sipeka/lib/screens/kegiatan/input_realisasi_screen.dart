@@ -235,7 +235,7 @@ class _InputRealisasiScreenState extends State<InputRealisasiScreen> {
                         _FormSection(
                           label:
                               'Realisasi Fisik (${kegiatan?.satuan ?? 'unit'})',
-                          hint: 'Persentase fisik yang sudah tercapai',
+                          hint: 'Jumlah capaian fisik pada bulan ini',
                           child: TextFormField(
                             controller: _fisikCtrl,
                             readOnly: !canManage,
@@ -247,10 +247,10 @@ class _InputRealisasiScreenState extends State<InputRealisasiScreen> {
                                 RegExp(r'[\d,.]'),
                               ),
                             ],
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               hintText: 'Contoh: 75',
-                              suffixText: '%',
-                              suffixStyle: TextStyle(
+                              suffixText: kegiatan?.satuan ?? 'unit',
+                              suffixStyle: const TextStyle(
                                 color: AppColors.primary,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -263,8 +263,19 @@ class _InputRealisasiScreenState extends State<InputRealisasiScreen> {
                                 v.replaceAll(',', '.'),
                               );
                               if (val == null) return 'Angka tidak valid';
-                              if (val < 0 || val > 100) {
-                                return 'Nilai 0 – 100';
+                              if (val < 0) {
+                                return 'Nilai minimal 0';
+                              }
+                              final totalLain = kegiatan == null
+                                  ? 0.0
+                                  : kegiatan.realisasiBulanan
+                                      .where((item) =>
+                                          item.bulan != rp.selectedBulan)
+                                      .fold<double>(
+                                          0, (sum, item) => sum + item.fisik);
+                              if (kegiatan != null &&
+                                  totalLain + val > kegiatan.target) {
+                                return 'Total realisasi tidak boleh melebihi target ${kegiatan.target.toStringAsFixed(0)} ${kegiatan.satuan}';
                               }
                               return null;
                             },

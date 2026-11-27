@@ -62,8 +62,8 @@ App.ready(async me => {
       ${has ? `<div class="banner banner-warn mt12" style="align-items:center;font-size:12px"><span class="ms">edit</span><span>Data bulan ${App.MONTHS[sel - 1]} sudah ada — form terisi otomatis. Ubah data dan Simpan untuk mengedit.</span></div>` : ''}
       ${can ? '' : '<div class="banner banner-gray mt8" style="align-items:center"><span class="ms o">lock</span><span>Kegiatan ini bukan bidang Anda. Data bisa dilihat, tetapi tidak bisa disimpan.</span></div>'}
       <form id="rf" class="mt12" novalidate>
-        <div class="field"><label class="label" style="margin-bottom:2px">Realisasi Fisik (${esc(K.satuan)})</label><div class="hint" style="margin-bottom:6px">Persentase fisik yang sudah tercapai</div>
-          <div class="iw"><input class="input ps" id="f-fisik" inputmode="decimal" placeholder="Contoh: 75" value="${fisik}"${ro}><span class="sfx">%</span></div><div class="errmsg" id="e-fisik" hidden></div></div>
+        <div class="field"><label class="label" style="margin-bottom:2px">Realisasi Fisik (${esc(K.satuan)})</label><div class="hint" style="margin-bottom:6px">Jumlah capaian fisik pada bulan ini</div>
+          <div class="iw"><input class="input ps" id="f-fisik" inputmode="decimal" placeholder="Contoh: 75" value="${fisik}"${ro}><span class="sfx">${esc(K.satuan)}</span></div><div class="errmsg" id="e-fisik" hidden></div></div>
         <div class="field"><label class="label" style="margin-bottom:2px">Realisasi Anggaran (Rp)</label><div class="hint" style="margin-bottom:6px">Nominal anggaran yang sudah terpakai bulan ini</div>
           <div class="iw"><span class="pfx">Rp</span><input class="input pp" id="f-ang" inputmode="numeric" placeholder="Contoh: 5000000" value="${ang}"${ro}></div><div class="errmsg" id="e-ang" hidden></div></div>
         <div class="field"><label class="label" style="margin-bottom:2px">Keterangan</label><div class="hint" style="margin-bottom:6px">Opsional — catatan kendala atau progres</div>
@@ -94,7 +94,8 @@ App.ready(async me => {
   async function submit(e) {
     e.preventDefault(); if (busy || !K.can_manage) return;
     const fs = $('#f-fisik').value.trim(), as = $('#f-ang').value.trim(), fv = parseFloat(fs.replace(',', '.'));
-    const ef = !fs ? 'Realisasi fisik wajib diisi' : isNaN(fv) ? 'Angka tidak valid' : (fv < 0 || fv > 100) ? 'Nilai 0 – 100' : '';
+    const totalLain = (K.realisasi_fisik || []).filter(x => +x.bulan !== sel).reduce((total, x) => total + num(x.nilai), 0);
+    const ef = !fs ? 'Realisasi fisik wajib diisi' : isNaN(fv) ? 'Angka tidak valid' : fv < 0 ? 'Nilai minimal 0' : totalLain + fv > num(K.target) ? `Total realisasi tidak boleh melebihi target ${num(K.target)} ${K.satuan}` : '';
     const ea = as ? '' : 'Realisasi anggaran wajib diisi';
     [['fisik', ef], ['ang', ea]].forEach(([k, m]) => { const el = $('#e-' + k); el.textContent = m; el.hidden = !m; $('#f-' + k).classList.toggle('err', !!m); });
     if (ef || ea) return;

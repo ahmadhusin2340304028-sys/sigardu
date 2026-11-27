@@ -4,8 +4,8 @@ import 'package:sipeka/models/undangan_model.dart';
 
 class DioProvider {
   static String get baseApiUrl {
-    return 'https://sipeka.whf.bz/api';
-    // return 'http://10.0.2.2:8000/api';
+    // return 'https://sipeka.whf.bz/api';
+    return 'http://10.0.2.2:8000/api';
   }
 
   // dio_provider.dart — getToken() juga simpan user data
@@ -116,6 +116,33 @@ class DioProvider {
       // ✅ Jangan catch kosong — print errornya
       // print('❌ getDashboardSummary error: $e');
       print('Stack: $st');
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> getSpkRanking({
+    int? tahun,
+    int? triwulan,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('token') ?? '';
+      final response = await Dio().get(
+        '$baseApiUrl/spk/ranking',
+        queryParameters: {
+          if (tahun != null) 'tahun': tahun,
+          if (triwulan != null) 'triwulan': triwulan,
+        },
+        options: Options(headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        }),
+      );
+      if (response.statusCode == 200 && response.data is Map) {
+        return Map<String, dynamic>.from(response.data as Map);
+      }
+      return null;
+    } catch (_) {
       return null;
     }
   }

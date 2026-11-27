@@ -49,7 +49,7 @@ return new class extends Migration
                   ->constrained('kegiatan')
                   ->onDelete('cascade');
             $table->tinyInteger('bulan')->unsigned();
-            $table->decimal('nilai', 15, 2)->comment('Persentase 0-100');
+            $table->decimal('nilai', 15, 2)->comment('Jumlah realisasi dalam satuan kegiatan');
 
             $table->unique(['kegiatan_id', 'bulan']);
             $table->index('kegiatan_id');

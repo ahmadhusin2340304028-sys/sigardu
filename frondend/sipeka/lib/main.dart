@@ -15,6 +15,7 @@ import 'providers/admin_provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/bidang_provider.dart';
 import 'providers/data_management_provider.dart';
+import 'providers/spk_provider.dart';
 
 import 'screens/auth/login_screen.dart';
 import 'screens/dashboard/dashboard_screen.dart';
@@ -25,6 +26,7 @@ import 'screens/kegiatan/input_realisasi_screen.dart';
 
 import 'screens/undangan/undangan_screen.dart';
 import 'screens/tentang/tentang_screen.dart';
+import 'screens/spk/spk_ranking_screen.dart';
 
 import 'screens/admin/admin_kegiatan_screen.dart';
 import 'screens/admin/admin_undangan_screen.dart';
@@ -70,6 +72,7 @@ class SipekaApp extends StatelessWidget {
         // ✅ Bidang Provider — master data bidang untuk seluruh fitur
         ChangeNotifierProvider(create: (_) => BidangProvider()),
         ChangeNotifierProvider(create: (_) => DataManagementProvider()),
+        ChangeNotifierProvider(create: (_) => SpkProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {
@@ -110,6 +113,8 @@ class SipekaApp extends StatelessWidget {
                 AppRoutes.undangan: (_) => const UndanganScreen(),
 
                 AppRoutes.tentang: (_) => const TentangScreen(),
+
+                AppRoutes.spk: (_) => const SpkRankingScreen(),
 
                 // ✅ ADMIN ROUTES
                 AppRoutes.adminKegiatan: (_) =>
